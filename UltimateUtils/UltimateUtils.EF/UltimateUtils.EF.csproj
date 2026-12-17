@@ -2,7 +2,6 @@
 
     <PropertyGroup>
         <PackageId>UltimateUtils.EF</PackageId>
-        <Version>4.0.2</Version>
         <PackageDescription>Ultimate Utils for EF Core</PackageDescription>
         <PackageTags>utility utilities ultimateutils extensions helpers convertors conversion entity framework ef</PackageTags>
     </PropertyGroup>
