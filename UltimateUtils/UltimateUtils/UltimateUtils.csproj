@@ -2,7 +2,6 @@
 
     <PropertyGroup>
         <PackageId>UltimateUtils</PackageId>
-        <Version>4.0.2</Version>
         <PackageDescription>Ultimate Utils</PackageDescription>
         <PackageTags>utility utilities ultimateutils extensions helpers convertors conversion</PackageTags>
     </PropertyGroup>
