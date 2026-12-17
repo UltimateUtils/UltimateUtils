@@ -2,7 +2,7 @@
 
     <PropertyGroup>
         <PackageId>UltimateUtils.Abstraction</PackageId>
-        <Version>4.0.1</Version>
+        <Version>4.0.2</Version>
         <PackageDescription>Ultimate Utils Abstraction</PackageDescription>
         <PackageTags>utility utilities ultimateutils extensions helpers convertors conversion</PackageTags>
     </PropertyGroup>
