@@ -110,9 +110,10 @@ public static class UMath
 
         var primeFactorization = new Dictionary<int, int>();
 
-        int factor = 2;
-
-        while (factor <= number)
+        // Trial division only up to sqrt(number): `factor <= number / factor` cannot overflow,
+        // unlike `factor * factor <= number` or iterating `factor` all the way up to `number`.
+        // After 2, only odd candidates are tried.
+        for (int factor = 2; factor <= number / factor; factor += factor == 2 ? 1 : 2)
         {
             int count = 0;
 
@@ -124,9 +125,11 @@ public static class UMath
 
             if (count != 0)
                 primeFactorization[factor] = count;
-
-            ++factor;
         }
+
+        // Whatever remains above 1 is a prime factor larger than sqrt of the original number.
+        if (number > 1)
+            primeFactorization[number] = 1;
 
         return primeFactorization;
     }
@@ -138,9 +141,8 @@ public static class UMath
 
         var primeFactorization = new Dictionary<long, int>();
 
-        int factor = 2;
-
-        while (factor <= number)
+        // `factor` must be long: for a long input it can exceed int.MaxValue, which used to overflow.
+        for (long factor = 2; factor <= number / factor; factor += factor == 2 ? 1 : 2)
         {
             int count = 0;
 
@@ -152,9 +154,10 @@ public static class UMath
 
             if (count != 0)
                 primeFactorization[factor] = count;
-
-            ++factor;
         }
+
+        if (number > 1)
+            primeFactorization[number] = 1;
 
         return primeFactorization;
     }
