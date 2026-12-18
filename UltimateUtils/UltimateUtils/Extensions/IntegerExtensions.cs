@@ -44,7 +44,8 @@ public static class IntegerExtensions
         // Now, we've excluded all even numbers and 3's multiples
         // so we don't have to check their multiples
 
-        for (int i = 5; i * i <= number; i += 6)
+        // `i <= number / i` instead of `i * i <= number`: the square overflows int near int.MaxValue.
+        for (int i = 5; i <= number / i; i += 6)
         {
             if (number % i == 0 || number % (i + 2) == 0)
                 return false;
