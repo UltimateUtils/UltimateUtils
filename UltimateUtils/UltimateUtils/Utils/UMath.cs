@@ -93,14 +93,16 @@ public static class UMath
         return a;
     }
 
+    // Divide before multiplying so the intermediate `a * b` cannot overflow when the LCM itself fits,
+    // and use `checked` so an LCM that does not fit throws OverflowException instead of wrapping.
     private static int _GetLcm(int a, int b)
     {
-        return a * b / _GetGcd(a, b);
+        return checked(a / _GetGcd(a, b) * b);
     }
 
     private static long _GetLcm(long a, long b)
     {
-        return a * b / _GetGcd(a, b);
+        return checked(a / _GetGcd(a, b) * b);
     }
 
     private static Dictionary<int, int> _GetPrimeFactorization(int number)
