@@ -42,9 +42,29 @@ public static class UMath
         return _GetLcm(a, b);
     }
 
+    // Exact integer exponentiation by squaring. Going through Math.Pow lost precision above 2^53
+    // and turned an overflow into a platform-dependent value; this throws OverflowException instead.
     public static long Pow(int n, int power)
     {
-        return (long)Math.Pow(n, power);
+        ArgumentOutOfRangeException.ThrowIfNegative(power);
+
+        long result = 1;
+        long factor = n;
+
+        while (power != 0)
+        {
+            if ((power & 1) != 0)
+                result = checked(result * factor);
+
+            power >>= 1;
+
+            // Square only while bits remain: a square left unused could overflow
+            // even though the result fits.
+            if (power != 0)
+                factor = checked(factor * factor);
+        }
+
+        return result;
     }
 
     public static Dictionary<int, int> GetPrimeFactorization(int number)
