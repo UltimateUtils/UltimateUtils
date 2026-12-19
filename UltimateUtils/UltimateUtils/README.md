@@ -139,6 +139,27 @@ s.TryParse(out decimal result)
 ```
 where `s` is string. You can optionally specify `NumberStyle` and `IFormatProvider` in some overloads.
 
+⚠️ With `TryParse`, always write the type of `result`. `TryParse` exists for float, double and decimal alike,
+so `out var` cannot tell them apart and the call does not compile (CS0121, ambiguous call):
+
+🔴 DON'T
+```csharp
+s.TryParse(out var result); // error CS0121
+```
+
+🟢 DO
+```csharp
+s.TryParse(out double result);
+```
+
+If you prefer `out var`, use the methods that name the type:
+
+```csharp
+s.TryParseToFloat(out var result)
+s.TryParseToDouble(out var result)
+s.TryParseToDecimal(out var result)
+```
+
 ### 2.6. Json Serialization Extensions
 
 ```csharp
