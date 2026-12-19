@@ -69,40 +69,67 @@ public static class UMath
 
     #region private
 
+    // The GCD is always non-negative, whatever the signs of the arguments.
+    // Euclid runs on the unsigned magnitudes: |int.MinValue| does not fit in int, and a signed
+    // `int.MinValue % -1` throws. The only GCD that does not fit, 2^31 (e.g. Gcd(int.MinValue, 0)),
+    // throws OverflowException.
     private static int _GetGcd(int a, int b)
     {
-        while (b != 0)
+        uint x = _UnsignedAbs(a);
+        uint y = _UnsignedAbs(b);
+
+        while (y != 0)
         {
-            int temp = a;
-            a = b;
-            b = temp % b;
+            uint temp = x;
+            x = y;
+            y = temp % y;
         }
 
-        return a;
+        return checked((int)x);
     }
 
     private static long _GetGcd(long a, long b)
     {
-        while (b != 0)
+        ulong x = _UnsignedAbs(a);
+        ulong y = _UnsignedAbs(b);
+
+        while (y != 0)
         {
-            long temp = a;
-            a = b;
-            b = temp % b;
+            ulong temp = x;
+            x = y;
+            y = temp % y;
         }
 
-        return a;
+        return checked((long)x);
     }
 
+    private static uint _UnsignedAbs(int value)
+    {
+        return value < 0 ? unchecked(0u - (uint)value) : (uint)value;
+    }
+
+    private static ulong _UnsignedAbs(long value)
+    {
+        return value < 0 ? unchecked(0ul - (ulong)value) : (ulong)value;
+    }
+
+    // The LCM is always non-negative, and 0 when either argument is 0.
     // Divide before multiplying so the intermediate `a * b` cannot overflow when the LCM itself fits,
     // and use `checked` so an LCM that does not fit throws OverflowException instead of wrapping.
     private static int _GetLcm(int a, int b)
     {
-        return checked(a / _GetGcd(a, b) * b);
+        if (a == 0 || b == 0)
+            return 0;
+
+        return checked(Math.Abs(a / _GetGcd(a, b)) * Math.Abs(b));
     }
 
     private static long _GetLcm(long a, long b)
     {
-        return checked(a / _GetGcd(a, b) * b);
+        if (a == 0 || b == 0)
+            return 0;
+
+        return checked(Math.Abs(a / _GetGcd(a, b)) * Math.Abs(b));
     }
 
     private static Dictionary<int, int> _GetPrimeFactorization(int number)
