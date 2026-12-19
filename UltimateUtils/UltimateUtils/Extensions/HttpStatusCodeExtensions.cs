@@ -9,6 +9,17 @@ public static class HttpStatusCodeExtensions
     private static readonly Dictionary<int, string> ReferenceDictionary =
         new()
         {
+            [100] = $"{BaseUrl}#section-15.2.1", // Continue
+            [101] = $"{BaseUrl}#section-15.2.2", // SwitchingProtocols
+
+            [200] = $"{BaseUrl}#section-15.3.1", // OK
+            [201] = $"{BaseUrl}#section-15.3.2", // Created
+            [202] = $"{BaseUrl}#section-15.3.3", // Accepted
+            [203] = $"{BaseUrl}#section-15.3.4", // NonAuthoritativeInformation
+            [204] = $"{BaseUrl}#section-15.3.5", // NoContent
+            [205] = $"{BaseUrl}#section-15.3.6", // ResetContent
+            [206] = $"{BaseUrl}#section-15.3.7", // PartialContent
+
             [300] = $"{BaseUrl}#section-15.4.1", // Ambiguous // MultipleChoices
             [301] = $"{BaseUrl}#section-15.4.2", // Moved // MovedPermanently
             [302] = $"{BaseUrl}#section-15.4.3", // Found // Redirect
@@ -50,8 +61,10 @@ public static class HttpStatusCodeExtensions
             [505] = $"{BaseUrl}#section-15.6.6", // HttpVersionNotSupported
         };
 
-    public static string GetReferenceDocumentUrl(this HttpStatusCode statusCode)
+    // Returns null for a status code that RFC 9110 does not define (e.g. 429, 451, 507),
+    // instead of throwing KeyNotFoundException.
+    public static string? GetReferenceDocumentUrl(this HttpStatusCode statusCode)
     {
-        return ReferenceDictionary[(int)statusCode];
+        return ReferenceDictionary.GetValueOrDefault((int)statusCode);
     }
 }
