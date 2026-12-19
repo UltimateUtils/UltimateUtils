@@ -84,6 +84,7 @@ var d3 = 2025.Jan(24).At(14, 47, 39);
 It's 2:47:39 PM on Jan 24th in 2025.
 
 You can optionally specify `millisecond`, `microsecond`, `DateTimeKind` with `.At()` overloads.
+Without `DateTimeKind`, the `Kind` of the date is kept: `DateTime.UtcNow.At(9, 0, 0)` is 9 AM UTC today.
 
 You can specify `Calendar` with `.In()` method as follows:
 
