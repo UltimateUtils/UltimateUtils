@@ -4,10 +4,14 @@
         <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- Ship the XML docs in the packages so callers see them in IntelliSense.
+             CS1591 (missing XML comment) is muted: most public members have none yet. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
     </PropertyGroup>
 
     <PropertyGroup>
-        <Version>4.0.11</Version>
+        <Version>4.1.0</Version>
         <Authors>Soonil Hong</Authors>
         <Company>MySmallMapleTree</Company>
         <RepositoryUrl>https://github.com/UltimateUtils/UltimateUtils</RepositoryUrl>
