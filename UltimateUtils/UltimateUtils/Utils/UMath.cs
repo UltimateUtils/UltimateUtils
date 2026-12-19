@@ -115,7 +115,21 @@ public static class UMath
         // Trial division only up to sqrt(number): `factor <= number / factor` cannot overflow,
         // unlike `factor * factor <= number` or iterating `factor` all the way up to `number`.
         // After 2, only odd candidates are tried.
-        for (int factor = 2; factor <= number / factor; factor += factor == 2 ? 1 : 2)
+        {
+            const int factor = 2;
+            int count = 0;
+
+            while (number % factor == 0)
+            {
+                number /= factor;
+                ++count;
+            }
+
+            if (count != 0)
+                primeFactorization[factor] = count;
+        }
+
+        for (int factor = 3; factor <= number / factor; factor += 2)
         {
             int count = 0;
 
@@ -144,7 +158,21 @@ public static class UMath
         var primeFactorization = new Dictionary<long, int>();
 
         // `factor` must be long: for a long input it can exceed int.MaxValue, which used to overflow.
-        for (long factor = 2; factor <= number / factor; factor += factor == 2 ? 1 : 2)
+        {
+            const long factor = 2;
+            int count = 0;
+
+            while (number % factor == 0)
+            {
+                number /= factor;
+                ++count;
+            }
+
+            if (count != 0)
+                primeFactorization[factor] = count;
+        }
+
+        for (long factor = 3; factor <= number / factor; factor += 2)
         {
             int count = 0;
 
