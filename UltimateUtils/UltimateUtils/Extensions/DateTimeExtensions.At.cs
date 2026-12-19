@@ -2,9 +2,12 @@ namespace UltimateUtils.Extensions;
 
 public static partial class DateTimeExtensions
 {
+    // The overloads without a DateTimeKind keep the Kind of `date`, so a UTC or local date stays
+    // UTC or local instead of becoming Unspecified.
+
     public static DateTime At(this DateTime date, TimeOnly time)
     {
-        return new DateTime(date.ToDateOnly(), time);
+        return new DateTime(date.ToDateOnly(), time, date.Kind);
     }
 
     public static DateTime At(
@@ -30,7 +33,8 @@ public static partial class DateTimeExtensions
             date.Day,
             hour,
             minute,
-            second);
+            second,
+            date.Kind);
     }
 
     public static DateTime At(
@@ -64,7 +68,8 @@ public static partial class DateTimeExtensions
             hour,
             minute,
             second,
-            millisecond);
+            millisecond,
+            date.Kind);
     }
 
     public static DateTime At(
@@ -102,7 +107,8 @@ public static partial class DateTimeExtensions
             minute,
             second,
             millisecond,
-            microsecond);
+            microsecond,
+            date.Kind);
     }
 
     public static DateTime At(
