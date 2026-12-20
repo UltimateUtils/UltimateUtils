@@ -237,7 +237,8 @@ where `s` is string, `f` is float, `d` is double, `dc` is decimal.
 arg.EnsureNotNull()     -> throws if arg is null
 arg.EnsuringNotNull()   -> throws if arg is null and return arg otherwise
 ```
-They accept `paramName` optionally to log the parameter name.
+The exception names the argument automatically (e.g. `request.Name.EnsureNotNull()` throws with `ParamName` `request.Name`).
+You can still pass `paramName` to override it.
 
 ---
 
