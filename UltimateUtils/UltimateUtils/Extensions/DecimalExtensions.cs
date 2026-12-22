@@ -40,4 +40,19 @@ public static partial class DecimalExtensions
     {
         return decimal.IsOddInteger(number);
     }
+
+    public static decimal Abs(this decimal number)
+    {
+        return Math.Abs(number);
+    }
+
+    public static decimal Ceiling(this decimal number)
+    {
+        return Math.Ceiling(number);
+    }
+
+    public static decimal Floor(this decimal number)
+    {
+        return Math.Floor(number);
+    }
 }

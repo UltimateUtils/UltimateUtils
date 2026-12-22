@@ -85,4 +85,19 @@ public static partial class FloatExtensions
     {
         return float.Sqrt(number);
     }
+
+    public static float Abs(this float number)
+    {
+        return MathF.Abs(number);
+    }
+
+    public static float Ceiling(this float number)
+    {
+        return MathF.Ceiling(number);
+    }
+
+    public static float Floor(this float number)
+    {
+        return MathF.Floor(number);
+    }
 }
