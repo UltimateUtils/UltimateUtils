@@ -8,6 +8,26 @@ public static class EnumExtensions
         return input._ToEnum<TEnum>(ignoreCase);
     }
 
+    /// <summary>
+    /// Converts <paramref name="input"/> to the <typeparamref name="TEnumTo"/> member with the same <b>name</b>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Members are matched by name, not by underlying value: with <c>enum A { X, Y }</c> and <c>enum B { Y, X }</c>,
+    /// <c>A.X.ConvertEnum&lt;A, B&gt;()</c> returns <c>B.X</c> (value 1), not <c>B.Y</c> (value 0).
+    /// To convert by value, cast instead: <c>(B)(int)a</c>.
+    /// </para>
+    /// <para>
+    /// A combination of [Flags] members converts member by member, so every name must exist in <typeparamref name="TEnumTo"/>,
+    /// and <typeparamref name="TEnumTo"/> must be a [Flags] enum.
+    /// A value with no name in <typeparamref name="TEnumFrom"/> (e.g. <c>(A)5</c>) is formatted as its number
+    /// and therefore matched by value; it converts only if that value is defined in <typeparamref name="TEnumTo"/>.
+    /// </para>
+    /// </remarks>
+    /// <param name="input">The value to convert.</param>
+    /// <param name="ignoreCase"><see langword="true"/> to match member names case-insensitively.</param>
+    /// <returns>The <typeparamref name="TEnumTo"/> member with the same name as <paramref name="input"/>.</returns>
+    /// <exception cref="ArgumentException"><typeparamref name="TEnumTo"/> has no member matching <paramref name="input"/>.</exception>
     public static TEnumTo ConvertEnum<TEnumFrom, TEnumTo>(this TEnumFrom input, bool ignoreCase = false)
         where TEnumFrom : struct, Enum
         where TEnumTo : struct, Enum
@@ -15,6 +35,21 @@ public static class EnumExtensions
         return input.ToString()._ToEnum<TEnumTo>(ignoreCase);
     }
 
+    /// <summary>
+    /// Converts <paramref name="input"/> to the <typeparamref name="TEnumTo"/> member with the same <b>name</b>,
+    /// or returns <see langword="null"/> when <paramref name="input"/> is <see langword="null"/>.
+    /// </summary>
+    /// <remarks>
+    /// Members are matched by name, not by underlying value, as in
+    /// <see cref="ConvertEnum{TEnumFrom, TEnumTo}(TEnumFrom, bool)"/>.
+    /// </remarks>
+    /// <param name="input">The value to convert.</param>
+    /// <param name="ignoreCase"><see langword="true"/> to match member names case-insensitively.</param>
+    /// <returns>
+    /// The <typeparamref name="TEnumTo"/> member with the same name as <paramref name="input"/>,
+    /// or <see langword="null"/> when <paramref name="input"/> is <see langword="null"/>.
+    /// </returns>
+    /// <exception cref="ArgumentException"><typeparamref name="TEnumTo"/> has no member matching <paramref name="input"/>.</exception>
     public static TEnumTo? ConvertEnum<TEnumFrom, TEnumTo>(this TEnumFrom? input, bool ignoreCase = false)
         where TEnumFrom : struct, Enum
         where TEnumTo : struct, Enum
