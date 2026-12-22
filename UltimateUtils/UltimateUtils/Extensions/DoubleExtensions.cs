@@ -17,14 +17,28 @@ public static partial class DoubleExtensions
         return double.IsNaN(number);
     }
 
+    /// <summary>
+    /// Returns whether <paramref name="number"/> is less than zero.
+    /// </summary>
+    /// <remarks>
+    /// Zero (including <c>-0.0</c>) and NaN are neither positive nor negative.
+    /// This differs from <see cref="double.IsNegative(double)"/>, which only checks the sign bit.
+    /// </remarks>
     public static bool IsNegative(this double number)
     {
-        return double.IsNegative(number);
+        return number < 0;
     }
 
+    /// <summary>
+    /// Returns whether <paramref name="number"/> is greater than zero.
+    /// </summary>
+    /// <remarks>
+    /// Zero (including <c>-0.0</c>) and NaN are neither positive nor negative.
+    /// This differs from <see cref="double.IsPositive(double)"/>, which only checks the sign bit.
+    /// </remarks>
     public static bool IsPositive(this double number)
     {
-        return double.IsPositive(number);
+        return number > 0;
     }
 
     public static bool IsNegativeInfinity(this double number)

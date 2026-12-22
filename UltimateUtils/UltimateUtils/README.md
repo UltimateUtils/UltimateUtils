@@ -127,6 +127,9 @@ num.Floor()
 
 among others.
 
+`IsPositive()` and `IsNegative()` mean `> 0` and `< 0`, the same as for integers: zero (including `-0.0`) and `NaN` are neither.
+This differs from .NET's `double.IsPositive()`/`double.IsNegative()`, which only check the sign bit.
+
 You can do `Parse()` and `TryParse()` in fluent manner as follows:
 
 ```csharp

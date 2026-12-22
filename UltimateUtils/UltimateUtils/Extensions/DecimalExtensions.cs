@@ -2,14 +2,28 @@ namespace UltimateUtils.Extensions;
 
 public static partial class DecimalExtensions
 {
+    /// <summary>
+    /// Returns whether <paramref name="number"/> is less than zero.
+    /// </summary>
+    /// <remarks>
+    /// Zero is neither positive nor negative.
+    /// This differs from <see cref="decimal.IsNegative(decimal)"/>, which only checks the sign bit.
+    /// </remarks>
     public static bool IsNegative(this decimal number)
     {
-        return decimal.IsNegative(number);
+        return number < 0;
     }
 
+    /// <summary>
+    /// Returns whether <paramref name="number"/> is greater than zero.
+    /// </summary>
+    /// <remarks>
+    /// Zero is neither positive nor negative.
+    /// This differs from <see cref="decimal.IsPositive(decimal)"/>, which only checks the sign bit.
+    /// </remarks>
     public static bool IsPositive(this decimal number)
     {
-        return decimal.IsPositive(number);
+        return number > 0;
     }
 
     public static bool IsInteger(this decimal number)
