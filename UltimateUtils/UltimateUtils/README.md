@@ -98,7 +98,7 @@ Fluent Construction for TimeSpan:
 
 ```csharp
 var t1 = 2.Hours(13.Minutes(42.Seconds()));
-var t2 = 2.Hours(13.Minutes, 42.Seconds());
+var t2 = 2.Hours(13.Minutes(), 42.Seconds());
 var t3 = new TimeSpan(2, 13, 42);
 ```
 
@@ -109,23 +109,29 @@ var t3 = new TimeSpan(2, 13, 42);
 Where `num` is of type float/double/decimal, you can do the following:
 
 ```csharp
-num.IsFinite()
-num.IsInfinity()
-num.IsNaN()
 num.IsNegative()
 num.IsPositive()
-num.IsNegativeInfinity()
-num.IsPositiveInfinity()
 num.IsInteger()
 num.IsEvenInteger()
 num.IsOddInteger()
-num.Sqrt()
 num.Abs()
 num.Ceiling()
 num.Floor()
 ```
 
-among others.
+The following are for float/double only:
+
+```csharp
+num.IsFinite()
+num.IsInfinity()
+num.IsNaN()
+num.IsNegativeInfinity()
+num.IsPositiveInfinity()
+num.IsPowerOfTwo()
+num.Pow(power)
+num.RootN(n)
+num.Sqrt()
+```
 
 `IsPositive()` and `IsNegative()` mean `> 0` and `< 0`, the same as for integers: zero (including `-0.0`) and `NaN` are neither.
 This differs from .NET's `double.IsPositive()`/`double.IsNegative()`, which only check the sign bit.
@@ -209,7 +215,7 @@ s.ToLong()
 s.ToLong(IFormatProvider?)
 f.ToLong()
 d.ToLong()
-c.ToLong()
+dc.ToLong()
 
 s.ToUInt()
 s.ToUInt(IFormatProvider?)
