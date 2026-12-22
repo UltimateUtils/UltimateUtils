@@ -10,8 +10,4 @@
         <ProjectReference Include="..\UltimateUtils.Abstraction\UltimateUtils.Abstraction.csproj"/>
     </ItemGroup>
 
-    <ItemGroup>
-        <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions"/>
-    </ItemGroup>
-
 </Project>
