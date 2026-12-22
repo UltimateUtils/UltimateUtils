@@ -17,14 +17,28 @@ public static partial class FloatExtensions
         return float.IsNaN(number);
     }
 
+    /// <summary>
+    /// Returns whether <paramref name="number"/> is less than zero.
+    /// </summary>
+    /// <remarks>
+    /// Zero (including <c>-0.0</c>) and NaN are neither positive nor negative.
+    /// This differs from <see cref="float.IsNegative(float)"/>, which only checks the sign bit.
+    /// </remarks>
     public static bool IsNegative(this float number)
     {
-        return float.IsNegative(number);
+        return number < 0;
     }
 
+    /// <summary>
+    /// Returns whether <paramref name="number"/> is greater than zero.
+    /// </summary>
+    /// <remarks>
+    /// Zero (including <c>-0.0</c>) and NaN are neither positive nor negative.
+    /// This differs from <see cref="float.IsPositive(float)"/>, which only checks the sign bit.
+    /// </remarks>
     public static bool IsPositive(this float number)
     {
-        return float.IsPositive(number);
+        return number > 0;
     }
 
     public static bool IsNegativeInfinity(this float number)
