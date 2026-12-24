@@ -184,6 +184,13 @@ value.SerializeWithCamelCaseKey(indented: true);
 value.SerializeWithCamelCaseKey(indented: false);
 ```
 
+Dictionary keys are converted too, so keys such as `"Id"` and `"id"` in the same dictionary end up as duplicate `"id"` keys.
+If the dictionary keys are data, keep them as they are and convert only the property names:
+
+```csharp
+value.SerializeWithCamelCaseKey(indented: false, convertDictionaryKeys: false);
+```
+
 ### 2.7. Guid Extensions
 
 ```csharp
