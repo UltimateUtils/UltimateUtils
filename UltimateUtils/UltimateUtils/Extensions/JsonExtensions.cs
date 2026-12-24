@@ -8,12 +8,14 @@ public static class JsonExtensions
         new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            DictionaryKeyPolicy = JsonNamingPolicy.CamelCase,
         };
 
     private static readonly JsonSerializerOptions CamelCaseIndentedOptions =
         new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            DictionaryKeyPolicy = JsonNamingPolicy.CamelCase,
             WriteIndented = true,
         };
 
@@ -22,6 +24,9 @@ public static class JsonExtensions
         return JsonSerializer.Serialize(value, options);
     }
 
+    /// <summary>
+    /// Serializes <paramref name="value"/> to JSON with camelCase keys, for both property names and dictionary keys.
+    /// </summary>
     public static string SerializeWithCamelCaseKey<TValue>(this TValue value, bool indented = false)
     {
         return indented
