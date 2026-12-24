@@ -19,18 +19,53 @@ public static class JsonExtensions
             WriteIndented = true,
         };
 
+    private static readonly JsonSerializerOptions CamelCasePropertyOnlyOptions =
+        new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        };
+
+    private static readonly JsonSerializerOptions CamelCasePropertyOnlyIndentedOptions =
+        new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = true,
+        };
+
     public static string Serialize<TValue>(this TValue value, JsonSerializerOptions? options = null)
     {
         return JsonSerializer.Serialize(value, options);
     }
 
     /// <summary>
-    /// Serializes <paramref name="value"/> to JSON with camelCase keys, for both property names and dictionary keys.
+    ///     Serializes <paramref name="value"/> to JSON with camelCase property names and, by default, camelCase dictionary keys.
     /// </summary>
-    public static string SerializeWithCamelCaseKey<TValue>(this TValue value, bool indented = false)
+    /// <param name="value">The value to serialize.</param>
+    /// <param name="indented"><see langword="true"/> to write indented JSON.</param>
+    /// <param name="convertDictionaryKeys">
+    ///     <see langword="true"/> to convert dictionary keys to camelCase;
+    ///     <see langword="false"/> to write them unchanged.
+    /// </param>
+    /// <remarks>
+    ///     Dictionary keys that differ only in the case of their first letters (e.g. <c>"Id"</c> and <c>"id"</c>) become the same key,
+    ///     which produces JSON with duplicate keys. When the dictionary keys are data, keep them as they are by passing
+    ///     <see langword="false"/> to <paramref name="convertDictionaryKeys"/>.
+    /// </remarks>
+    public static string SerializeWithCamelCaseKey<TValue>(
+        this TValue value,
+        bool indented = false,
+        bool convertDictionaryKeys = true)
     {
-        return indented
-            ? JsonSerializer.Serialize(value, CamelCaseIndentedOptions)
-            : JsonSerializer.Serialize(value, CamelCaseOptions);
+        JsonSerializerOptions options =
+            (convertDictionaryKeys, indented)
+                switch
+                {
+                    (true, false) => CamelCaseOptions,
+                    (true, true) => CamelCaseIndentedOptions,
+                    (false, false) => CamelCasePropertyOnlyOptions,
+                    (false, true) => CamelCasePropertyOnlyIndentedOptions,
+                };
+
+        return JsonSerializer.Serialize(value, options);
     }
 }
