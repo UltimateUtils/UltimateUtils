@@ -169,7 +169,7 @@ s.TryParseToDouble(out var result)
 s.TryParseToDecimal(out var result)
 ```
 
-### 2.6. Json Serialization Extensions
+### 2.7. Json Serialization Extensions
 
 ```csharp
 value.Serialize(options); // Do this
@@ -191,7 +191,7 @@ If the dictionary keys are data, keep them as they are and convert only the prop
 value.SerializeWithCamelCaseKey(indented: false, convertDictionaryKeys: false);
 ```
 
-### 2.7. Guid Extensions
+### 2.8. Guid Extensions
 
 ```csharp
 str.ToGuid();
@@ -260,7 +260,7 @@ You can still pass `paramName` to override it.
 
 ## 4. Utils
 
-### 5.1. Math
+### 4.1. Math
 
 There are some static helper methods for mathematics.
 
