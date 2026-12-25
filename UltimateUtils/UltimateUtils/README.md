@@ -146,7 +146,7 @@ s.TryParse(out float result)
 s.TryParse(out double result)
 s.TryParse(out decimal result)
 ```
-where `s` is string. You can optionally specify `NumberStyle` and `IFormatProvider` in some overloads.
+where `s` is string. You can optionally specify `NumberStyles` and `IFormatProvider` in some overloads.
 
 ⚠️ With `TryParse`, always write the type of `result`. `TryParse` exists for float, double and decimal alike,
 so `out var` cannot tell them apart and the call does not compile (CS0121, ambiguous call):
