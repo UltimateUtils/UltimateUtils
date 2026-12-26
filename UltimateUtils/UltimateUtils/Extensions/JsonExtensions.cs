@@ -37,23 +37,6 @@ public static class JsonExtensions
         return JsonSerializer.Serialize(value, options);
     }
 
-    // Keep this overload, and keep `indented` required: assemblies compiled against 4.5.x or earlier bind to this exact signature
-    // (removing it throws MissingMethodException), and a default value here would make `SerializeWithCamelCaseKey()` ambiguous.
-
-    /// <summary>
-    ///     Serializes <paramref name="value"/> to JSON with camelCase property names and camelCase dictionary keys.
-    /// </summary>
-    /// <param name="value">The value to serialize.</param>
-    /// <param name="indented"><see langword="true"/> to write indented JSON.</param>
-    /// <remarks>
-    ///     To keep dictionary keys unchanged, use
-    ///     <see cref="SerializeWithCamelCaseKey{TValue}(TValue, bool, bool)"/>.
-    /// </remarks>
-    public static string SerializeWithCamelCaseKey<TValue>(this TValue value, bool indented)
-    {
-        return value.SerializeWithCamelCaseKey(indented, convertDictionaryKeys: true);
-    }
-
     /// <summary>
     ///     Serializes <paramref name="value"/> to JSON with camelCase property names and, by default, camelCase dictionary keys.
     /// </summary>
