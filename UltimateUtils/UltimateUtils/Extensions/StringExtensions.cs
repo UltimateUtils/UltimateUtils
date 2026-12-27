@@ -24,7 +24,7 @@ public static partial class StringExtensions
         return !string.IsNullOrWhiteSpace(arg);
     }
 
-    public static string JoinToString(this IEnumerable<string> items, string separator = "")
+    public static string JoinToString(this IEnumerable<string?> items, string separator = "")
     {
         return string.Join(separator, items);
     }
