@@ -40,11 +40,14 @@ Some extensions to/from String
 ```csharp
 s.ParseToInt()
 c.ParseToInt()
+s.TryParseToInt(out var result)
+c.TryParseToInt(out var result)
 n.ToBinaryString()
 n.ToOctalString()
 n.ToHexString()
 ```
 where s is string, c is char, n is integer.
+`ParseToInt()` and `TryParseToInt()` also accept `NumberStyles` and `IFormatProvider`.
 
 ### 2.2 Enumerable Extensions
 
@@ -148,6 +151,107 @@ s.TryParse(out decimal result)
 ```
 where `s` is string. You can optionally specify `NumberStyles` and `IFormatProvider` in some overloads.
 
+#### Culture
+
+Since 6.0.0, parsing uses `CultureInfo.InvariantCulture` unless you pass a provider, so the result does not depend on the culture of the machine.
+This applies to `ParseToFloat/Double/Decimal()`, `TryParse()`, `TryParseToFloat/Double/Decimal()`, `ParseToInt()`, `TryParseToInt()`
+and the string conversions in [3.1](#31-string---numbers) (`s.ToInt()`, `s.ToLong()`, ...).
+
+```csharp
+"1.5".ParseToDouble()                             // 1.5 on every machine
+"1,5".ParseToDouble(new CultureInfo("de-DE"))     // 1.5
+"1,5".ParseToDouble()                             // 15 (!) `,` is the thousands separator in the invariant culture
+```
+
+⚠️ For text typed by users, pass their culture explicitly. As the last line shows, input in another culture's format
+may be parsed to a wrong number instead of failing.
+
+An explicit `null` provider means the current culture, the same as in .NET.
+
+**Migrating from 5.x**: the code still compiles (with three exceptions, see below), but calls without a provider used to follow `CultureInfo.CurrentCulture`.
+
+⚠️ Some input now silently gives a different number, with no compile error and no exception:
+
+```csharp
+// When the current culture is de-DE
+"1,5".ParseToDouble() // 5.x: 1.5, 6.0.0: 15 (!)
+"1.5".ParseToDouble() // 5.x: 15,  6.0.0: 1.5
+```
+
+Before upgrading, check every call without a provider that may receive text in a culture-specific format.
+To keep the 5.x behavior, pass the current culture explicitly:
+
+```csharp
+s.ParseToDouble(CultureInfo.CurrentCulture)
+s.TryParse(CultureInfo.CurrentCulture, out double result)
+s.TryParseToDouble(CultureInfo.CurrentCulture, out var result)
+s.ToInt(CultureInfo.CurrentCulture)
+```
+
+The first exception is a bare `default` as the provider of `TryParse()`, `TryParseToFloat/Double/Decimal()`,
+or `ParseToFloat/Double/Decimal()` on spans. It is now ambiguous with the new `NumberStyles` overloads (CS0121), so write `null` instead:
+
+```csharp
+s.TryParse(default, out double result); // error CS0121
+s.TryParse(null, out double result);    // OK, uses the current culture
+
+span.ParseToDouble(default); // error CS0121
+span.ParseToDouble(null);    // OK, uses the current culture
+```
+
+The second is `ParseToInt` used without calling it where no specific delegate type is given: assigned to a `var` or `Delegate`,
+put in an implicitly typed array, or passed to a generic parameter `T`. It now has several overloads, so write the delegate type:
+
+```csharp
+var parse = s.ParseToInt;       // error CS8917
+Delegate parse = s.ParseToInt;  // error CS8917
+Func<int> parse = s.ParseToInt; // OK
+
+var parsers = new[] { s.ParseToInt };           // error CS0826
+var parsers = new Func<int>[] { s.ParseToInt }; // OK
+```
+
+The third is a bare `null` passed as the text when you call `ParseToInt()` or `ParseToFloat/Double/Decimal()` as a static method,
+e.g. in a test that expects an exception. It is now ambiguous with the new span overloads (CS0121), so cast it to `string`:
+
+```csharp
+DoubleExtensions.ParseToDouble(null!);         // error CS0121
+DoubleExtensions.ParseToDouble((string)null!); // OK, throws ArgumentNullException
+```
+
+⚠️ `ToString()` without a provider still follows the current culture, so its output may no longer parse back to the same number.
+Format with the invariant culture too:
+
+```csharp
+// When the current culture is de-DE
+1.5.ToString().ParseToDouble()                             // 15 (!) "1,5" is read as 15
+1.5.ToString(CultureInfo.InvariantCulture).ParseToDouble() // 1.5
+```
+
+Integers are affected too: some cultures (such as sv-SE, fa-IR and ar-SA) do not write the minus sign as a plain `-`,
+so negative numbers fail to parse:
+
+```csharp
+// When the current culture is sv-SE
+(-5).ToString().ParseToInt()                             // FormatException (!) the minus sign is U+2212
+(-5).ToString(CultureInfo.InvariantCulture).ParseToInt() // -5
+```
+
+Infinity is affected in most cultures, including en-US: they write it as `∞`, but the invariant culture only reads `Infinity`:
+
+```csharp
+// When the current culture is en-US
+double.PositiveInfinity.ToString().ParseToDouble()                             // FormatException (!) the text is "∞"
+double.PositiveInfinity.ToString(CultureInfo.InvariantCulture).ParseToDouble() // double.PositiveInfinity
+```
+
+The same applies to numbers already stored as text in a culture-specific format: pass that culture when you parse them.
+
+⚠️ Libraries built against 5.x must be recompiled. Until then, their `ParseToFloat/Double/Decimal()` calls on spans
+that omit the provider keep using the current culture, because the old default (`null`) is compiled into the caller.
+Their other calls without a provider (such as `ParseToDouble()` on strings, `TryParse()` or `s.ToInt()`) switch to the invariant culture
+as soon as 6.0.0 is loaded, even without recompiling, so one library can mix both behaviors.
+
 ⚠️ With `TryParse`, always write the type of `result`. `TryParse` exists for float, double and decimal alike,
 so `out var` cannot tell them apart and the call does not compile (CS0121, ambiguous call):
 
@@ -244,6 +348,9 @@ dc.ToULong()
 ```
 where `s` is string, `f` is float, `d` is double, `dc` is decimal.
 `U` means `unsigned` as in `ToUInt` meaning `to unsigned int`.
+
+The string conversions use the invariant culture unless you pass a provider (see [Culture](#culture)),
+and return `0` when `s` is `null`.
 
 ---
 
