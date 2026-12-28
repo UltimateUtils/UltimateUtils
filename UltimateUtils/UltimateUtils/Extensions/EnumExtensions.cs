@@ -23,6 +23,11 @@ public static class EnumExtensions
     /// A value with no name in <typeparamref name="TEnumFrom"/> (e.g. <c>(A)5</c>) is formatted as its number
     /// and therefore matched by value; it converts only if that value is defined in <typeparamref name="TEnumTo"/>.
     /// </para>
+    /// <para>
+    /// Aliases (several names for the same value) in <typeparamref name="TEnumFrom"/> are not supported:
+    /// the value does not record which name was used, so any one of them may be matched.
+    /// For example, <c>HttpStatusCode.Redirect</c> may be matched as <c>Found</c>.
+    /// </para>
     /// </remarks>
     /// <param name="input">The value to convert.</param>
     /// <param name="ignoreCase"><see langword="true"/> to match member names case-insensitively.</param>
