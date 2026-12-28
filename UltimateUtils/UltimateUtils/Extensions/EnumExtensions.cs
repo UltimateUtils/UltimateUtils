@@ -20,6 +20,8 @@ public static class EnumExtensions
     /// <para>
     /// A combination of [Flags] members converts member by member, so every name must exist in <typeparamref name="TEnumTo"/>,
     /// and <typeparamref name="TEnumTo"/> must be a [Flags] enum.
+    /// A member that combines others (e.g. <c>ReadWrite = Read | Write</c>) and has no counterpart in
+    /// <typeparamref name="TEnumTo"/> is converted through the members it consists of, if both enums are [Flags].
     /// A value with no name in <typeparamref name="TEnumFrom"/> (e.g. <c>(A)5</c>) is formatted as its number
     /// and therefore matched by value; it converts only if that value is defined in <typeparamref name="TEnumTo"/>.
     /// </para>
@@ -37,7 +39,7 @@ public static class EnumExtensions
         where TEnumFrom : struct, Enum
         where TEnumTo : struct, Enum
     {
-        return input.ToString()._ToEnum<TEnumTo>(ignoreCase);
+        return input._ConvertEnum<TEnumFrom, TEnumTo>(ignoreCase);
     }
 
     /// <summary>
@@ -59,34 +61,101 @@ public static class EnumExtensions
         where TEnumFrom : struct, Enum
         where TEnumTo : struct, Enum
     {
-        return input?.ToString()._ToEnum<TEnumTo>(ignoreCase);
+        return input?._ConvertEnum<TEnumFrom, TEnumTo>(ignoreCase);
     }
 
     #region private
 
-    private static TEnum _ToEnum<TEnum>(this string input, bool ignoreCase) where TEnum : struct, Enum
+    private static TEnum _ToEnum<TEnum>(this string input, bool ignoreCase)
+        where TEnum : struct, Enum
     {
-        if (Enum.TryParse(input, ignoreCase, out TEnum result)
-            && _IsValid(input, result))
+        return
+            _TryParse(input, ignoreCase, out TEnum result)
+                ? result
+                : throw _CannotConvert<TEnum>(input);
+    }
+
+    private static TEnumTo _ConvertEnum<TEnumFrom, TEnumTo>(this TEnumFrom input, bool ignoreCase)
+        where TEnumFrom : struct, Enum
+        where TEnumTo : struct, Enum
+    {
+        string name = input.ToString();
+
+        if (_TryParse(name, ignoreCase, out TEnumTo result)
+            || _TryConvertFlags(input, ignoreCase, out result))
         {
             return result;
         }
 
-        throw new ArgumentException($"Cannot convert {input ?? "null"} to the {typeof(TEnum).FullName} enum value.");
+        throw _CannotConvert<TEnumTo>(name);
+    }
+
+    private static bool _TryParse<TEnum>(string? input, bool ignoreCase, out TEnum result)
+        where TEnum : struct, Enum
+    {
+        return Enum.TryParse(input, ignoreCase, out result)
+            && _IsValid(input, result);
+    }
+
+    // ToString() writes Read | Write as "ReadWrite" when such a member exists, which fails if TEnumTo has
+    // only Read and Write. So cover the bits of `input` with the members whose names TEnumTo does have.
+    private static bool _TryConvertFlags<TEnumFrom, TEnumTo>(TEnumFrom input, bool ignoreCase, out TEnumTo result)
+        where TEnumFrom : struct, Enum
+        where TEnumTo : struct, Enum
+    {
+        result = default;
+
+        if (!_IsFlags<TEnumFrom>() || !_IsFlags<TEnumTo>())
+            return false;
+
+        ulong bits = _ToBits(input);
+        ulong coveredBits = 0;
+        List<string> names = [];
+
+        // Largest first, so a combined member is preferred to its parts, as in ToString().
+        IOrderedEnumerable<(string Name, ulong Flag)> members =
+            Enum
+                .GetNames<TEnumFrom>()
+                .Select(name => (Name: name, Flag: _ToBits(Enum.Parse<TEnumFrom>(name))))
+                .OrderByDescending(member => member.Flag);
+
+        foreach ((string name, ulong flag) in members)
+        {
+            if ((bits & flag) == flag
+                && (flag & ~coveredBits) != 0
+                && _TryParse<TEnumTo>(name, ignoreCase, out _))
+            {
+                coveredBits |= flag;
+                names.Add(name);
+            }
+        }
+
+        // `names` is empty when `input` is 0: a zero member without a counterpart is not converted.
+        return
+            names.Count != 0
+            && coveredBits == bits
+            && _TryParse(string.Join(',', names), ignoreCase, out result);
+    }
+
+    private static ArgumentException _CannotConvert<TEnum>(string? input)
+        where TEnum : struct, Enum
+    {
+        return new ArgumentException($"Cannot convert {input ?? "null"} to the {typeof(TEnum).FullName} enum value.");
     }
 
     // Enum.TryParse also accepts any number ("999") and comma-separated names, which it ORs together
     // even for a non-[Flags] enum ("Monday,Tuesday" becomes Wednesday).
     // Accept only a single defined value, or for a [Flags] enum, a combination of defined values.
-    private static bool _IsValid<TEnum>(string input, TEnum value) where TEnum : struct, Enum
+    private static bool _IsValid<TEnum>(string input, TEnum value)
+        where TEnum : struct, Enum
     {
-        if (!typeof(TEnum).IsDefined(typeof(FlagsAttribute), inherit: false))
+        if (!_IsFlags<TEnum>())
             return !input.Contains(',') && Enum.IsDefined(value);
 
         ulong bits = _ToBits(value);
         ulong definedBits = 0;
 
-        foreach (var defined in Enum.GetValues<TEnum>())
+        foreach (TEnum defined in Enum.GetValues<TEnum>())
         {
             ulong flag = _ToBits(defined);
 
@@ -98,11 +167,19 @@ public static class EnumExtensions
         return definedBits == bits;
     }
 
-    private static ulong _ToBits<TEnum>(TEnum value) where TEnum : struct, Enum
+    private static bool _IsFlags<TEnum>()
+        where TEnum : struct, Enum
     {
-        return Enum.GetUnderlyingType(typeof(TEnum)) == typeof(ulong)
-            ? Convert.ToUInt64(value)
-            : unchecked((ulong)Convert.ToInt64(value));
+        return typeof(TEnum).IsDefined(typeof(FlagsAttribute), inherit: false);
+    }
+
+    private static ulong _ToBits<TEnum>(TEnum value)
+        where TEnum : struct, Enum
+    {
+        return
+            Enum.GetUnderlyingType(typeof(TEnum)) == typeof(ulong)
+                ? Convert.ToUInt64(value)
+                : unchecked((ulong)Convert.ToInt64(value));
     }
 
     #endregion
