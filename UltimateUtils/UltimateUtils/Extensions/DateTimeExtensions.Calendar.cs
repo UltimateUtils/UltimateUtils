@@ -6,6 +6,7 @@ public static partial class DateTimeExtensions
 {
     public static DateTime In(this DateTime dateTime, Calendar calendar)
     {
+        // The constructor only goes down to microseconds, so add the remaining 100 ns ticks back.
         return new DateTime(
             dateTime.Year,
             dateTime.Month,
@@ -16,6 +17,7 @@ public static partial class DateTimeExtensions
             dateTime.Millisecond,
             dateTime.Microsecond,
             calendar,
-            dateTime.Kind);
+            dateTime.Kind)
+            .AddTicks(dateTime.Ticks % TimeSpan.TicksPerMicrosecond);
     }
 }
