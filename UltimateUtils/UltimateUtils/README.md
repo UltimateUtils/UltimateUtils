@@ -95,6 +95,10 @@ You can specify `Calendar` with `.In()` method as follows:
 var d4 = 2025.Jan(24).At(14, 47, 39).In(new KoreanLunisolarCalendar());
 ```
 
+`.In()` does not convert between calendars: it reads the numbers as a date in that calendar, the same as `new DateTime(2025, 1, 24, 14, 47, 39, calendar)`.
+The month is therefore the calendar's month number (in lunisolar calendars, months after a leap month are shifted by one),
+and dates that do not exist in the Gregorian calendar, such as February 30, need the `DateTime` constructor.
+
 ### 2.5. TimeSpan Extensions
 
 Fluent Construction for TimeSpan:
