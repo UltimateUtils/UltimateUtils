@@ -358,7 +358,7 @@ and return `0` when `s` is `null`.
 
 ---
 
-## 3. Null Helpers
+## 4. Null Helpers
 
 ```csharp
 arg.EnsureNotNull()     -> throws if arg is null
@@ -369,9 +369,9 @@ You can still pass `paramName` to override it.
 
 ---
 
-## 4. Utils
+## 5. Utils
 
-### 4.1. Math
+### 5.1. Math
 
 There are some static helper methods for mathematics.
 
