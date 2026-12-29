@@ -83,13 +83,25 @@ public static class EnumExtensions
     {
         string name = input.ToString();
 
-        if (_TryParse(name, ignoreCase, out TEnumTo result)
+        // Do not parse the number of a combination of defined members: it would be matched by value.
+        if ((!_IsUnnamedCombination(input, name) && _TryParse(name, ignoreCase, out TEnumTo result))
             || _TryConvertFlags(input, ignoreCase, out result))
         {
             return result;
         }
 
         throw _CannotConvert<TEnumTo>(name);
+    }
+
+    // ToString() cannot split a combination of members that share bits (e.g. AB = 3 and BC = 6), so it writes
+    // AB | BC as "7", as if the value had undefined bits.
+    private static bool _IsUnnamedCombination<TEnum>(TEnum value, string name)
+        where TEnum : struct, Enum
+    {
+        return _IsFlags<TEnum>()
+            && _ToBits(value) != 0
+            && name == value.ToString("D")
+            && _IsValid(name, value);
     }
 
     private static bool _TryParse<TEnum>(string? input, bool ignoreCase, out TEnum result)
