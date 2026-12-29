@@ -327,6 +327,7 @@ a.ConvertEnum<A, B>(ignoreCase: true)
 It throws `ArgumentException` if `B` has no matching member. When `a` is a nullable enum, `null` is converted to `null`.
 
 Combinations of `[Flags]` members are supported if both enums are `[Flags]`.
+In that case, a zero member such as `None = 0` is converted to `0` even if `B` has no member with that name.
 Aliases (several names for the same value) in `A` are not supported, because any one of the names may be matched.
 
 ### 2.10. HttpStatusCode Extensions

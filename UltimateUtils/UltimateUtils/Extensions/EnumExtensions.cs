@@ -22,6 +22,8 @@ public static class EnumExtensions
     /// and <typeparamref name="TEnumTo"/> must be a [Flags] enum.
     /// A member that combines others (e.g. <c>ReadWrite = Read | Write</c>) and has no counterpart in
     /// <typeparamref name="TEnumTo"/> is converted through the members it consists of, if both enums are [Flags].
+    /// Likewise, a zero member (e.g. <c>None = 0</c>) without a counterpart is converted to <c>0</c>, that is, no flags set,
+    /// even if the zero member of <typeparamref name="TEnumTo"/> has another name.
     /// A value with no name in <typeparamref name="TEnumFrom"/> (e.g. <c>(A)5</c>) is formatted as its number
     /// and therefore matched by value; it converts only if that value is defined in <typeparamref name="TEnumTo"/>.
     /// </para>
@@ -109,6 +111,11 @@ public static class EnumExtensions
             return false;
 
         ulong bits = _ToBits(input);
+
+        // No flags set means the same in every [Flags] enum, whatever its zero member is called, if it has one.
+        if (bits == 0)
+            return true;
+
         ulong coveredBits = 0;
         List<string> names = [];
 
@@ -130,10 +137,8 @@ public static class EnumExtensions
             }
         }
 
-        // `names` is empty when `input` is 0: a zero member without a counterpart is not converted.
         return
-            names.Count != 0
-            && coveredBits == bits
+            coveredBits == bits
             && _TryParse(string.Join(',', names), ignoreCase, out result);
     }
 
