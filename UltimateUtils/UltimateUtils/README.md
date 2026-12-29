@@ -326,11 +326,16 @@ str.ToGuid();
 ```csharp
 "Monday".ToEnum<DayOfWeek>()                   // DayOfWeek.Monday
 "monday".ToEnum<DayOfWeek>(ignoreCase: true)   // DayOfWeek.Monday
+"1".ToEnum<DayOfWeek>()                        // DayOfWeek.Monday (!) numbers are accepted, too
 "999".ToEnum<DayOfWeek>()                      // ArgumentException: not a defined value
 
 a.ConvertEnum<A, B>()                          // the member of B with the same name as `a`
 a.ConvertEnum<A, B>(ignoreCase: true)
 ```
+
+⚠️ `ToEnum()` accepts the **number** of a defined value as well as its name. If only names should be accepted,
+e.g. for input from outside, reject numbers before calling it.
+For a `[Flags]` enum, it also accepts combinations of defined members (`"Read, Write"` or `"3"`) and `"0"`.
 
 `ConvertEnum()` matches members by **name**, not by underlying value. To convert by value, cast instead: `(B)(int)a`.
 It throws `ArgumentException` if `B` has no matching member. When `a` is a nullable enum, `null` is converted to `null`.

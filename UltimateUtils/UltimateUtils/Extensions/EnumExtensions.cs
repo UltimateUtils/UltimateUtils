@@ -2,6 +2,25 @@ namespace UltimateUtils.Extensions;
 
 public static class EnumExtensions
 {
+    /// <summary>
+    /// Converts <paramref name="input"/>, the name or the number of a member, to <typeparamref name="TEnum"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A number is accepted if its value is defined: <c>"1".ToEnum&lt;DayOfWeek&gt;()</c> returns <c>DayOfWeek.Monday</c>,
+    /// and <c>"999"</c> throws. To accept only names, reject numbers before calling this method.
+    /// </para>
+    /// <para>
+    /// For a [Flags] enum, a combination of defined members is accepted too, as comma-separated names or as a number,
+    /// and so is <c>"0"</c> (no flags set), even without a member for it.
+    /// </para>
+    /// </remarks>
+    /// <param name="input">The name or the number to convert.</param>
+    /// <param name="ignoreCase"><see langword="true"/> to match member names case-insensitively.</param>
+    /// <returns>The <typeparamref name="TEnum"/> value that <paramref name="input"/> stands for.</returns>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="input"/> is <see langword="null"/> or does not stand for a defined value of <typeparamref name="TEnum"/>.
+    /// </exception>
     public static TEnum ToEnum<TEnum>(this string input, bool ignoreCase = false)
         where TEnum : struct, Enum
     {
