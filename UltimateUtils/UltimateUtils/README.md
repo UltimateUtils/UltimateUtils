@@ -58,6 +58,8 @@ items.IsEmpty(); // this means the same as the line below
 ```
 You can use `.IsEmpty()` to check if the `items` is empty or not instead of `! Any()`.
 
+It also works on `IQueryable<>`: the query provider translates it the same way as `!items.Any()` (e.g. to `EXISTS` in SQL).
+
 ### 2.3. Integer Extensions
 
 ```csharp
