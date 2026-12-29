@@ -7,6 +7,42 @@ Please check the README of the package for details.
 
 ---
 
+## Using UltimateUtils extensions in queries
+
+By default, EF Core cannot translate the extension methods of `UltimateUtils` to SQL.
+Call `UseUltimateUtils()` when you configure the context to make the methods below work in queries:
+
+```csharp
+using UltimateUtils.EF.Extensions;
+
+services.AddDbContext<AppDbContext>(options =>
+    options
+        .UseNpgsql(connectionString) // or any other provider
+        .UseUltimateUtils());
+```
+
+```csharp
+using UltimateUtils.Extensions;
+
+db.Users.Where(user => user.Name.IsNullOrEmpty()) // WHERE "Name" IS NULL OR "Name" = ''
+db.Users.Where(user => user.Posts.IsEmpty())      // WHERE NOT EXISTS (SELECT 1 FROM "Posts" ...)
+```
+
+Supported methods:
+
+| Type | Methods |
+|---|---|
+| `string` | `IsNullOrEmpty()`, `IsNullOrWhiteSpace()`, `IsNotNullOrEmpty()`, `IsNotNullOrWhiteSpace()` |
+| any | `IsNull()`, `IsNotNull()` |
+| `IEnumerable<>`, `IQueryable<>` | `IsEmpty()` |
+| `int` | `IsEven()`, `IsOdd()`, `IsPositive()`, `IsZero()`, `IsNegative()`, `IsInRangeExclusively()`, `IsInRangeInclusively()` |
+
+- Each call is replaced by the expression it stands for (e.g. `string.IsNullOrEmpty(user.Name)`), so the SQL is the same as if you had written that.
+- Other methods of `UltimateUtils` still throw `InvalidOperationException` when they have to be translated.
+- ⚠️ Query filters (`HasQueryFilter`) are not supported, because EF Core adds them to the query later. Write the original expression there.
+
+---
+
 ## ModelBuilder Extensions
 
 `ApplyEntityTypeConfiguration<T>()` applies an `IEntityTypeConfiguration<TEntity>` without having to create it yourself:

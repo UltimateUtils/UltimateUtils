@@ -36,6 +36,9 @@ arg.IsNullOrWhiteSpace();
 items.JoinToString(separator);
 ```
 
+⚠️ In EF Core queries, these methods cannot be translated to SQL by default: `Where(user => user.Name.IsNullOrEmpty())` throws `InvalidOperationException`.
+See [Using the extensions in EF Core queries](#6-using-the-extensions-in-ef-core-queries).
+
 Some extensions to/from String
 ```csharp
 s.ParseToInt()
@@ -58,7 +61,8 @@ items.IsEmpty(); // this means the same as the line below
 ```
 You can use `.IsEmpty()` to check if the `items` is empty or not instead of `! Any()`.
 
-It also works on `IQueryable<>`: the query provider translates it the same way as `!items.Any()` (e.g. to `EXISTS` in SQL).
+It also works on `IQueryable<>`: when you call it on the query itself, the query provider translates it the same way as `!items.Any()` (e.g. to `EXISTS` in SQL).
+To use it inside a query, as in `Where(user => user.Posts.IsEmpty())`, see [Using the extensions in EF Core queries](#6-using-the-extensions-in-ef-core-queries).
 
 ### 2.3. Integer Extensions
 
@@ -446,3 +450,18 @@ You can pass `int` or `long` for `a`, `b` and `number`.
 
 `UMath.Pow()` takes `int`s and returns the exact result as `long`.
 It throws `OverflowException` if the result does not fit in `long`, and `ArgumentOutOfRangeException` if `power` is negative.
+
+---
+
+## 6. Using the extensions in EF Core queries
+
+EF Core does not know the methods of this package, so it throws `InvalidOperationException`
+when one is called on a column where SQL is needed, such as in `Where` or `OrderBy`:
+
+```csharp
+db.Users.Where(user => user.Name.IsNullOrEmpty()) // InvalidOperationException
+```
+
+To make the common ones work, install [`UltimateUtils.EF`](https://www.nuget.org/packages/UltimateUtils.EF) and call `UseUltimateUtils()`
+when you configure the context. Its [README](https://github.com/UltimateUtils/UltimateUtils/blob/main/UltimateUtils/UltimateUtils.EF/README.md) lists the supported methods.
+Without it, write the original expression, e.g. `string.IsNullOrEmpty(user.Name)` or `!user.Posts.Any()`.
