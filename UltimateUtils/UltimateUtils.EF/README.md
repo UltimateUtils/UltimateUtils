@@ -38,6 +38,7 @@ Supported methods:
 | `int` | `IsEven()`, `IsOdd()`, `IsPositive()`, `IsZero()`, `IsNegative()`, `IsInRangeExclusively()`, `IsInRangeInclusively()` |
 
 - Each call is replaced by the expression it stands for (e.g. `string.IsNullOrEmpty(user.Name)`), so the SQL is the same as if you had written that.
+- `IsEmpty()` is for collections and queries. For a `string` column, use `IsNullOrEmpty()`: `user.Name.IsEmpty()` cannot be translated.
 - Other methods of `UltimateUtils` still throw `InvalidOperationException` when they have to be translated.
 - ⚠️ Query filters (`HasQueryFilter`) are not supported, because EF Core adds them to the query later. Write the original expression there.
 

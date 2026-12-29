@@ -52,6 +52,9 @@ n.ToHexString()
 where s is string, c is char, n is integer.
 `ParseToInt()` and `TryParseToInt()` also accept `NumberStyles` and `IFormatProvider`.
 
+`JoinToString()` formats items that are not strings with the current culture, the same as `string.Join()`:
+in de-DE, `new[] { 1.5, 2.5 }.JoinToString(",")` gives `1,5,2,5`.
+
 ### 2.2 Enumerable Extensions
 
 Where `items` is `IEnumerable<>`
@@ -332,6 +335,9 @@ a.ConvertEnum<A, B>(ignoreCase: true)
 `ConvertEnum()` matches members by **name**, not by underlying value. To convert by value, cast instead: `(B)(int)a`.
 It throws `ArgumentException` if `B` has no matching member. When `a` is a nullable enum, `null` is converted to `null`.
 
+⚠️ A value that has no name in `A` is matched by its **number** instead, e.g. `(A)5`.
+This includes a `[Flags]` combination with any undefined bit: the whole value is then matched by number, even the bits that do have names.
+
 Combinations of `[Flags]` members are supported if both enums are `[Flags]`.
 In that case, a zero member such as `None = 0` is converted to `0` even if `B` has no member with that name.
 Aliases (several names for the same value) in `A` are not supported, because any one of the names may be matched.
@@ -418,6 +424,9 @@ Without `offset`, `ToDateTimeOffset()` uses the offset of the machine's local ti
 `offset` does not convert the time. It throws `ArgumentException` if it contradicts the `Kind`:
 a `Utc` date only accepts zero, and a `Local` date only accepts the local offset.
 
+It throws `ArgumentOutOfRangeException` if the time in UTC is out of range,
+e.g. `DateOnly.MinValue.ToDateTimeOffset()` in a time zone ahead of UTC.
+
 ---
 
 ## 4. Null Helpers
@@ -428,6 +437,13 @@ arg.EnsuringNotNull()   -> throws if arg is null and return arg otherwise
 ```
 The exception names the argument automatically (e.g. `request.Name.EnsureNotNull()` throws with `ParamName` `request.Name`).
 You can still pass `paramName` to override it.
+
+```csharp
+arg.IsNull()      // arg is null
+arg.IsNotNull()   // arg is not null
+```
+These work on any type, including nullable value types such as `int?`. The compiler's null analysis understands them,
+so `arg` is known to be non-null after `if (arg.IsNotNull())`.
 
 ---
 
@@ -447,6 +463,9 @@ UMath.PrimeFactorization(number)
 UMath.Pow(n, power)
 ```
 You can pass `int` or `long` for `a`, `b` and `number`.
+
+`PrimeFactorization()` uses trial division, so a `long` with a very large prime factor can take many seconds.
+Limit the size of `number` if it comes from outside.
 
 `UMath.Pow()` takes `int`s and returns the exact result as `long`.
 It throws `OverflowException` if the result does not fit in `long`, and `ArgumentOutOfRangeException` if `power` is negative.
