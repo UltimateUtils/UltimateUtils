@@ -66,7 +66,12 @@ You can use `.IsEmpty()` to check if the `items` is empty or not instead of `! A
 .IsPositive()
 .IsZero()
 .IsNegative()
+.IsPowerOfTwo()
+.IsPrime()
+.IsInRangeExclusively(left, right) // left < n && n < right
+.IsInRangeInclusively(left, right) // left <= n && n <= right
 ```
+These are for `int` only.
 
 ### 2.4. DateTime Extensions
 
@@ -307,6 +312,33 @@ str.ToGuid();
 
 `ToGuid()` method on string value returns Guid object from the string representation. It throws exception if not successful.
 
+### 2.9. Enum Extensions
+
+```csharp
+"Monday".ToEnum<DayOfWeek>()                   // DayOfWeek.Monday
+"monday".ToEnum<DayOfWeek>(ignoreCase: true)   // DayOfWeek.Monday
+"999".ToEnum<DayOfWeek>()                      // ArgumentException: not a defined value
+
+a.ConvertEnum<A, B>()                          // the member of B with the same name as `a`
+a.ConvertEnum<A, B>(ignoreCase: true)
+```
+
+`ConvertEnum()` matches members by **name**, not by underlying value. To convert by value, cast instead: `(B)(int)a`.
+It throws `ArgumentException` if `B` has no matching member. When `a` is a nullable enum, `null` is converted to `null`.
+
+Combinations of `[Flags]` members are supported if both enums are `[Flags]`.
+Aliases (several names for the same value) in `A` are not supported, because any one of the names may be matched.
+
+### 2.10. HttpStatusCode Extensions
+
+```csharp
+HttpStatusCode.NotFound.GetReferenceDocumentUrl()
+// "https://tools.ietf.org/html/rfc9110#section-15.5.5"
+```
+
+It returns the URL of the section of RFC 9110 that defines the status code,
+or `null` for a status code that RFC 9110 does not define (e.g. 429).
+
 ---
 
 ## 3. Convertors
@@ -356,6 +388,29 @@ where `s` is string, `f` is float, `d` is double, `dc` is decimal.
 The string conversions use the invariant culture unless you pass a provider (see [Culture](#culture)),
 and return `0` when `s` is `null`.
 
+The float/double/decimal conversions round to the nearest integer, and a value halfway between two integers to the even one:
+`2.5.ToInt()` is `2` and `3.5.ToInt()` is `4`. A cast truncates instead.
+
+### 3.2. Date and time types
+
+```csharp
+dateTime.ToDateOnly()
+dateTime.ToTimeOnly()
+dateTime.ToDateTimeOffset()
+dateTime.ToDateTimeOffset(offset)
+
+timeSpan.ToTimeOnly()
+
+dateOnly.ToDateTime()               // at midnight
+dateOnly.ToDateTime(timeOnly)
+dateOnly.ToDateTimeOffset()         // at midnight
+dateOnly.ToDateTimeOffset(offset)   // at midnight
+```
+
+Without `offset`, `ToDateTimeOffset()` uses the offset of the machine's local time zone, or zero if the `Kind` of `dateTime` is `Utc`.
+`offset` does not convert the time. It throws `ArgumentException` if it contradicts the `Kind`:
+a `Utc` date only accepts zero, and a `Local` date only accepts the local offset.
+
 ---
 
 ## 4. Null Helpers
@@ -382,5 +437,9 @@ UMath.GetLcm(a, b)
 UMath.Lcm(a, b)
 UMath.GetPrimeFactorization(number)
 UMath.PrimeFactorization(number)
+UMath.Pow(n, power)
 ```
-You can pass `int` or `long` for `a`, `b` and `number`
+You can pass `int` or `long` for `a`, `b` and `number`.
+
+`UMath.Pow()` takes `int`s and returns the exact result as `long`.
+It throws `OverflowException` if the result does not fit in `long`, and `ArgumentOutOfRangeException` if `power` is negative.
