@@ -21,7 +21,8 @@ internal sealed class UltimateUtilsExpressionVisitor : ExpressionVisitor
             _Replace<string?>(s => s.IsNotNullOrWhiteSpace(), s => !string.IsNullOrWhiteSpace(s)),
 
             _Replace<int>(n => n.IsEven(), n => (n & 1) == 0),
-            _Replace<int>(n => n.IsOdd(), n => (n & 1) != 0),
+            // `== 1` rather than `!= 0`: EF Core treats `null != 0` as true, so rows where `n` is NULL would count as odd.
+            _Replace<int>(n => n.IsOdd(), n => (n & 1) == 1),
             _Replace<int>(n => n.IsPositive(), n => n > 0),
             _Replace<int>(n => n.IsZero(), n => n == 0),
             _Replace<int>(n => n.IsNegative(), n => n < 0),
