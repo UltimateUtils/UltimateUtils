@@ -373,3 +373,7 @@ FodyWeavers.xsd
 
 # JetBrains IDE
 .idea/
+
+# Artifacts
+.artifacts/
+
