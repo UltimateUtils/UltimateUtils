@@ -1,4 +1,4 @@
-# Ultimate Utils
+# UltimateUtils - Ultimate Utils
 
 ## About
 This is home to the following packages:
