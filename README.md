@@ -26,6 +26,8 @@ The major version of the packages is the .NET version they support:
 
 1. Commit it to `dev`, raising `MinorPatch` in `Directory.Build.props`.
 2. Cherry-pick the commit to each `release/*` branch with `git cherry-pick -x`, and correct the version in the commit subject.
+3. Push the branches, including `main`, and then a tag for each version, e.g. `git tag v10.0.1 release/10.x` and `git push origin v10.0.1`.
+   GitHub Actions publishes the packages to NuGet. Push the tags one by one: GitHub starts no workflow when more than three are pushed at once.
 
 `DotNetMajor` in `Directory.Build.props` and the EF Core version in `Directory.Packages.props` differ between the branches.
 
