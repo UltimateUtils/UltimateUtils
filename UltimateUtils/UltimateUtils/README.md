@@ -326,26 +326,37 @@ str.ToGuid();
 ```csharp
 "Monday".ToEnum<DayOfWeek>()                   // DayOfWeek.Monday
 "monday".ToEnum<DayOfWeek>(ignoreCase: true)   // DayOfWeek.Monday
-"1".ToEnum<DayOfWeek>()                        // DayOfWeek.Monday (!) numbers are accepted, too
-"999".ToEnum<DayOfWeek>()                      // ArgumentException: not a defined value
+"1".ToEnum<DayOfWeek>()                        // ArgumentException: only names are accepted, not numbers
 
 a.ConvertEnum<A, B>()                          // the member of B with the same name as `a`
 a.ConvertEnum<A, B>(ignoreCase: true)
 ```
 
-⚠️ `ToEnum()` accepts the **number** of a defined value as well as its name. If only names should be accepted,
-e.g. for input from outside, reject numbers before calling it.
-For a `[Flags]` enum, it also accepts combinations of defined members (`"Read, Write"` or `"3"`) and `"0"`.
+For a `[Flags]` enum, `ToEnum()` also accepts comma-separated names, e.g. `"Read, Write"`.
 
 `ConvertEnum()` matches members by **name**, not by underlying value. To convert by value, cast instead: `(B)(int)a`.
 It throws `ArgumentException` if `B` has no matching member. When `a` is a nullable enum, `null` is converted to `null`.
 
-⚠️ A value that has no name in `A` is matched by its **number** instead, e.g. `(A)5`.
-This includes a `[Flags]` combination with any undefined bit: the whole value is then matched by number, even the bits that do have names.
+A value that has no name in `A`, e.g. `(A)5`, throws `ArgumentException`.
+This includes a `[Flags]` combination with any undefined bit.
 
 Combinations of `[Flags]` members are supported if both enums are `[Flags]`.
 In that case, a zero member such as `None = 0` is converted to `0` even if `B` has no member with that name.
-Aliases (several names for the same value) in `A` are not supported, because any one of the names may be matched.
+Likewise, `(A)0` is converted to `0` even if `A` has no zero member. This is the only value without a name that does not throw.
+
+If the value has aliases (several names for the same value) in `A`, all of them are tried:
+`HttpStatusCode.Redirect` matches a member of `B` named `Redirect` or `Found`.
+If they match members of `B` with different values, it throws `ArgumentException`, because the value does not record which name was used.
+
+**Migrating from 6.x**: since 7.0.0, both methods match by name only. The code still compiles, but these now throw `ArgumentException`:
+
+- `ToEnum()` with a number: `"1".ToEnum<DayOfWeek>()` used to return `DayOfWeek.Monday`.
+  This includes `"0"`, which `ToString()` gives for a `[Flags]` value with no flags set if the enum has no zero member.
+  To accept numbers, use `Enum.Parse<T>()`, which also accepts undefined values, or parse the number and cast it.
+- `ConvertEnum()` with a value that has no name in `A` (except `0` between `[Flags]` enums): it used to be matched by its number, which could give an unrelated member of `B`.
+  To convert by value, cast: `(B)(int)a`.
+- `ConvertEnum()` with a value whose aliases in `A` match members of `B` with different values:
+  it used to return one of them, not necessarily the one you wrote.
 
 ### 2.10. HttpStatusCode Extensions
 
