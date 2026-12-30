@@ -44,6 +44,7 @@ Supported methods:
 - Other methods of `UltimateUtils` still throw `InvalidOperationException` when they have to be translated.
 - ⚠️ Query filters (`HasQueryFilter`) are not supported, because EF Core adds them to the query later. Write the original expression there.
 - ⚠️ Since EF Core 10, `UseUltimateUtils()` cannot be combined with `UseInternalServiceProvider()`: EF Core throws `InvalidOperationException`, because it does not allow adding this kind of interceptor to a service provider it did not build. Remove the call to `UseInternalServiceProvider()`, or write the original expressions instead of calling `UseUltimateUtils()`.
+- ⚠️ In EF Core 8 and 9, the two can be combined, but then write `!db.Posts.Any()` instead of `db.Posts.IsEmpty()` in compiled queries (`EF.CompileQuery`): `IsEmpty()` on a query that does not depend on the row keeps returning the result of the first execution.
 
 ---
 
