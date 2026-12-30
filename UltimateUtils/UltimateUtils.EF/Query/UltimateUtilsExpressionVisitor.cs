@@ -84,14 +84,17 @@ internal sealed class UltimateUtilsExpressionVisitor : ExpressionVisitor
 
     private static Expression _IsNull(Expression argument)
     {
-        // HasValue rather than `== null`, which Expression.Equal rejects for structs without an == operator.
-        if (Nullable.GetUnderlyingType(argument.Type) is not null)
-            return Expression.Not(Expression.Property(argument, nameof(Nullable<int>.HasValue)));
+        if (!argument.Type.IsValueType)
+            return Expression.ReferenceEqual(argument, Expression.Constant(null, argument.Type));
 
-        return
-            argument.Type.IsValueType
-                ? Expression.Constant(false)
-                : Expression.ReferenceEqual(argument, Expression.Constant(null, argument.Type));
+        // Even a non-nullable value can be NULL in the database: `post.User!.Id` is, if the post has no user.
+        // Not simply `false` for a non-nullable type: its column is still NULL in SQL when it comes from
+        // an optional navigation without a match (LEFT JOIN), e.g. `user.BestPost.Id.IsNull()`.
+        if (Nullable.GetUnderlyingType(argument.Type) is null)
+            argument = Expression.Convert(argument, typeof(Nullable<>).MakeGenericType(argument.Type));
+
+        // HasValue rather than `== null`, which Expression.Equal rejects for structs without an == operator.
+        return Expression.Not(Expression.Property(argument, nameof(Nullable<int>.HasValue)));
     }
 
     private static Expression _IsEmpty(MethodInfo anyMethod, MethodCallExpression call)
