@@ -41,6 +41,7 @@ Supported methods:
 - `IsEmpty()` is for collections and queries. For a `string` column, use `IsNullOrEmpty()`: `user.Name.IsEmpty()` cannot be translated.
 - Other methods of `UltimateUtils` still throw `InvalidOperationException` when they have to be translated.
 - ⚠️ Query filters (`HasQueryFilter`) are not supported, because EF Core adds them to the query later. Write the original expression there.
+- ⚠️ Since EF Core 10, `UseUltimateUtils()` cannot be combined with `UseInternalServiceProvider()`: EF Core throws `InvalidOperationException`, because it does not allow adding this kind of interceptor to a service provider it did not build. Remove the call to `UseInternalServiceProvider()`, or write the original expressions instead of calling `UseUltimateUtils()`.
 
 ---
 

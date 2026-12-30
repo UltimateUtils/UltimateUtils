@@ -16,6 +16,10 @@ public static class DbContextOptionsBuilderExtensions
     /// Only some of the methods are supported; see the README of the package for the list.
     /// </para>
     /// <para>Query filters (<c>HasQueryFilter</c>) are not covered, because EF Core adds them to the query later.</para>
+    /// <para>
+    /// Since EF Core 10, this cannot be combined with <see cref="DbContextOptionsBuilder.UseInternalServiceProvider"/>:
+    /// EF Core throws <see cref="InvalidOperationException"/> when the context is used.
+    /// </para>
     /// </remarks>
     /// <param name="optionsBuilder">The builder of the context options.</param>
     /// <returns><paramref name="optionsBuilder"/>, so that calls can be chained.</returns>
