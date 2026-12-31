@@ -161,6 +161,19 @@ num.Sqrt()
 `IsPositive()` and `IsNegative()` mean `> 0` and `< 0`, the same as for integers: zero (including `-0.0`) and `NaN` are neither.
 This differs from .NET's `double.IsPositive()`/`double.IsNegative()`, which only check the sign bit.
 
+⚠️ Put a negative literal in parentheses. In C#, a method call binds more tightly than the minus sign,
+so without them the method is called on the positive number and the result is negated:
+
+```csharp
+(-1.5).Floor() // -2
+-1.5.Floor()   // -1 (!) the same as -(1.5.Floor())
+
+(-2.5).Abs()   // 2.5
+-2.5.Abs()     // -2.5 (!)
+```
+
+Variables are not affected: `num.Floor()` is `-2` when `num` is `-1.5`.
+
 You can do `Parse()` and `TryParse()` in fluent manner as follows:
 
 ```csharp
