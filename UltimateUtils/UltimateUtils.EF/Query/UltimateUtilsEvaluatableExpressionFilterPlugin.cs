@@ -28,13 +28,19 @@ internal sealed class UltimateUtilsEvaluatableExpressionFilterPlugin : IEvaluata
 
     #region private
 
-    // The value of a captured variable or a member of one, or null if `expression` is anything else.
+    // The value of a captured variable, a static member or a member of one of these, or null if `expression` is anything else.
     private static object? _GetCapturedValue(Expression? expression)
     {
         if (expression is ConstantExpression constant)
             return constant.Value;
 
-        if (expression is not MemberExpression member || _GetCapturedValue(member.Expression) is not { } instance)
+        if (expression is not MemberExpression member)
+            return null;
+
+        object? instance = _GetCapturedValue(member.Expression);
+
+        // A static member has no instance expression, so only there is a null instance fine.
+        if (member.Expression is not null && instance is null)
             return null;
 
         return

@@ -10,6 +10,11 @@ namespace UltimateUtils.EF.UnitTests.Query;
 /// </summary>
 public class QueryTranslationTests
 {
+    private static readonly IQueryable<int> EmptyQueryable = Array.Empty<int>().AsQueryable();
+    private static readonly IQueryable<int> NotEmptyQueryable = new[] { 1 }.AsQueryable();
+
+    private static IQueryable<int> EmptyQueryableProperty => EmptyQueryable;
+
     private SqliteConnection _connection = null!;
     private TestDbContext _db = null!;
 
@@ -186,6 +191,19 @@ public class QueryTranslationTests
         {
             Assert.That(_GetIds(u => empty.IsEmpty()), Is.EqualTo(new[] { 1 }));
             Assert.That(_GetIds(u => notEmpty.IsEmpty()), Is.Empty);
+        }
+    }
+
+    [Test]
+    public void IsEmpty_QueryableInMemory_StaticMembers()
+    {
+        _AddUsersWithNumbers(0);
+
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(_GetIds(u => EmptyQueryable.IsEmpty()), Is.EqualTo(new[] { 1 }));
+            Assert.That(_GetIds(u => EmptyQueryableProperty.IsEmpty()), Is.EqualTo(new[] { 1 }));
+            Assert.That(_GetIds(u => NotEmptyQueryable.IsEmpty()), Is.Empty);
         }
     }
 
