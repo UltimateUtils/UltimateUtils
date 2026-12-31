@@ -1,0 +1,32 @@
+# Runs the tests on pushes to the main, dev and release branches and on pull requests.
+# GitHub runs the copy of this file in the pushed commit, so keep it the same on every branch.
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - 'release/**'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The same SDKs as in publish.yml; see the comment there.
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+
+      - name: Test
+        run: dotnet test UltimateUtils.slnx -c Release
