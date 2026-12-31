@@ -8,6 +8,9 @@
     <File Path="README.md" />
     <File Path="UltimateUtils.sln.DotSettings" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/UltimateUtils.UnitTests/UltimateUtils.UnitTests.csproj" />
+  </Folder>
   <Folder Name="/UltimateUtils/">
     <Project Path="UltimateUtils/UltimateUtils.Abstraction/UltimateUtils.Abstraction.csproj" />
     <Project Path="UltimateUtils/UltimateUtils.EF/UltimateUtils.EF.csproj" />
