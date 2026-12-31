@@ -9,6 +9,7 @@
     <File Path="UltimateUtils.sln.DotSettings" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/UltimateUtils.EF.UnitTests/UltimateUtils.EF.UnitTests.csproj" />
     <Project Path="Tests/UltimateUtils.UnitTests/UltimateUtils.UnitTests.csproj" />
   </Folder>
   <Folder Name="/UltimateUtils/">
