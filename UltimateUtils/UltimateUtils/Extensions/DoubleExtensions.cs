@@ -139,7 +139,8 @@ public static partial class DoubleExtensions
     /// Raises <paramref name="number"/> to the power <paramref name="power"/>.
     /// </summary>
     /// <remarks>
-    /// A negative number raised to a non-integer power gives NaN.
+    /// <para>A negative number raised to a non-integer power gives NaN.</para>
+    /// <para>Put a negative literal in parentheses: <c>(-2.0).Pow(2) == 4</c>. Without them, the minus sign is applied to the result: <c>-2.0.Pow(2) == -4</c>.</para>
     /// </remarks>
     /// <param name="number">The base.</param>
     /// <param name="power">The exponent.</param>
@@ -153,7 +154,8 @@ public static partial class DoubleExtensions
     /// Computes the <paramref name="n"/>-th root of <paramref name="number"/>.
     /// </summary>
     /// <remarks>
-    /// A negative number has a root only when <paramref name="n"/> is odd: <c>-8</c> with <c>3</c> gives <c>-2</c>, and with <c>2</c> gives NaN.
+    /// <para>A negative number has a root only when <paramref name="n"/> is odd: <c>-8</c> with <c>3</c> gives <c>-2</c>, and with <c>2</c> gives NaN.</para>
+    /// <para>Put a negative literal in parentheses: <c>(-4.0).RootN(2)</c> is NaN. Without them, the minus sign is applied to the result: <c>-4.0.RootN(2) == -2</c>.</para>
     /// </remarks>
     /// <param name="number">The number whose root to compute.</param>
     /// <param name="n">The degree of the root, e.g. <c>3</c> for the cube root.</param>
@@ -176,6 +178,9 @@ public static partial class DoubleExtensions
     /// <summary>
     /// Returns the absolute value of <paramref name="number"/>.
     /// </summary>
+    /// <remarks>
+    /// Put a negative literal in parentheses: <c>(-2.5).Abs() == 2.5</c>. Without them, the minus sign is applied to the result: <c>-2.5.Abs() == -2.5</c>.
+    /// </remarks>
     /// <param name="number">The number.</param>
     /// <returns>The absolute value of <paramref name="number"/>.</returns>
     public static double Abs(this double number)
@@ -187,7 +192,8 @@ public static partial class DoubleExtensions
     /// Rounds <paramref name="number"/> up to an integer.
     /// </summary>
     /// <remarks>
-    /// Rounds toward positive infinity: <c>-1.5</c> gives <c>-1</c>.
+    /// <para>Rounds toward positive infinity: <c>-1.5</c> gives <c>-1</c>.</para>
+    /// <para>Put a negative literal in parentheses: <c>(-1.5).Ceiling() == -1</c>. Without them, the minus sign is applied to the result: <c>-1.5.Ceiling() == -2</c>.</para>
     /// </remarks>
     /// <param name="number">The number to round.</param>
     /// <returns>The smallest integer greater than or equal to <paramref name="number"/>, as a <see cref="double"/>.</returns>
@@ -200,7 +206,8 @@ public static partial class DoubleExtensions
     /// Rounds <paramref name="number"/> down to an integer.
     /// </summary>
     /// <remarks>
-    /// Rounds toward negative infinity: <c>-1.5</c> gives <c>-2</c>.
+    /// <para>Rounds toward negative infinity: <c>-1.5</c> gives <c>-2</c>.</para>
+    /// <para>Put a negative literal in parentheses: <c>(-1.5).Floor() == -2</c>. Without them, the minus sign is applied to the result: <c>-1.5.Floor() == -1</c>.</para>
     /// </remarks>
     /// <param name="number">The number to round.</param>
     /// <returns>The largest integer less than or equal to <paramref name="number"/>, as a <see cref="double"/>.</returns>

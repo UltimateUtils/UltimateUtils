@@ -41,16 +41,34 @@ public static partial class DecimalExtensions
         return decimal.IsOddInteger(number);
     }
 
+    /// <summary>
+    /// Returns the absolute value of <paramref name="number"/>.
+    /// </summary>
+    /// <remarks>
+    /// Put a negative literal in parentheses: <c>(-2.5m).Abs() == 2.5m</c>. Without them, the minus sign is applied to the result: <c>-2.5m.Abs() == -2.5m</c>.
+    /// </remarks>
     public static decimal Abs(this decimal number)
     {
         return Math.Abs(number);
     }
 
+    /// <summary>
+    /// Rounds <paramref name="number"/> up to an integer.
+    /// </summary>
+    /// <remarks>
+    /// Put a negative literal in parentheses: <c>(-1.5m).Ceiling() == -1</c>. Without them, the minus sign is applied to the result: <c>-1.5m.Ceiling() == -2</c>.
+    /// </remarks>
     public static decimal Ceiling(this decimal number)
     {
         return Math.Ceiling(number);
     }
 
+    /// <summary>
+    /// Rounds <paramref name="number"/> down to an integer.
+    /// </summary>
+    /// <remarks>
+    /// Put a negative literal in parentheses: <c>(-1.5m).Floor() == -2</c>. Without them, the minus sign is applied to the result: <c>-1.5m.Floor() == -1</c>.
+    /// </remarks>
     public static decimal Floor(this decimal number)
     {
         return Math.Floor(number);
